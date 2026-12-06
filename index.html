@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#241a48">
+  <title>Heartthrob Hustle — Love is the only move</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Heartthrob Hustle home">
+        <span class="brand-mark">♥</span><span>HEARTTHROB <b>HUSTLE</b></span>
+      </a>
+      <div class="top-actions">
+        <div class="point-pill"><span class="point-star">✦</span><span id="points">0</span><small>GAY POINTS</small></div>
+        <button id="shop-button" class="shop-button" aria-label="Open kiss upgrades"><span>✧</span> UPGRADES <kbd>U</kbd></button>
+      </div>
+    </header>
+
+    <section class="game-frame" aria-label="Heartthrob Hustle game">
+      <div class="scene-heading"><div class="chapter"><span class="live-dot"></span><span id="chapter-name">PRIDE PROMENADE</span></div><div class="goal" id="goal-text">Find your next meet-cute</div></div>
+      <canvas id="game" aria-label="Side-scrolling game scene"></canvas>
+      <div id="start-overlay" class="scene-overlay">
+        <div class="intro-card">
+          <div class="eyebrow"><span>✦</span> A VERY GAY ADVENTURE <span>✦</span></div>
+          <h1>Love is the<br><em>only move.</em></h1>
+          <p>Stroll the promenade, meet cute adult guys, and ask for a kiss. Every sweet connection earns <strong>Gay Points</strong> for your next-level charm.</p>
+          <button id="start-button" class="primary-button">LET'S GET GAY <span>→</span></button>
+          <div class="consent-note"><span>♡</span> All kisses are enthusiastically mutual.</div>
+        </div>
+        <div class="intro-sticker sticker-one">NO FIGHTS<br>JUST FLIRTS <span>♡</span></div>
+        <div class="intro-sticker sticker-two">100%<br>HEART EYES</div>
+      </div>
+      <div id="kiss-toast" class="kiss-toast" aria-live="polite"></div>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="bottom-hud">
+        <div class="objective"><span class="objective-icon">♡</span><div><strong id="objective-title">YOUR LOVE STORY</strong><small id="objective-count">0 / 6 connections</small></div></div>
+        <div class="progress-track"><div id="progress-fill"></div><span class="progress-heart">♥</span></div>
+        <div class="level-tag"><span>STAGE</span><b id="level-number">01</b></div>
+      </div>
+      <div id="interaction-prompt" class="interaction-prompt"><span class="prompt-key">SPACE</span><span>ASK FOR A KISS</span><span class="prompt-heart">♥</span></div>
+      <div class="touch-controls" aria-label="Touch controls">
+        <button id="touch-left" class="touch-button" aria-label="Move left">←</button>
+        <button id="touch-right" class="touch-button" aria-label="Move right">→</button>
+        <button id="touch-kiss" class="touch-kiss">♡ <span>KISS</span></button>
+      </div>
+      <div id="shop-panel" class="shop-panel" aria-hidden="true">
+        <div class="shop-heading"><div><span class="eyebrow">YOUR LOVE LANGUAGE</span><h2>Kiss upgrades</h2></div><button id="close-shop" class="close-shop" aria-label="Close upgrades">×</button></div>
+        <p class="shop-subtitle">Spend your hard-earned Gay Points on a little extra magic.</p>
+        <div class="upgrade-list">
+          <article class="upgrade-card" data-upgrade="charm"><div class="upgrade-icon charm-icon">♡</div><div class="upgrade-copy"><h3>Golden Charisma</h3><p>Earn +2 points with every kiss.</p><div class="upgrade-level" id="charm-level">LEVEL 0 / 3</div></div><button class="buy-button" data-buy="charm"><span>30</span> ✦</button></article>
+          <article class="upgrade-card" data-upgrade="aura"><div class="upgrade-icon aura-icon">✧</div><div class="upgrade-copy"><h3>Heart Eyes Aura</h3><p>Meet your matches from farther away.</p><div class="upgrade-level" id="aura-level">LEVEL 0 / 3</div></div><button class="buy-button" data-buy="aura"><span>25</span> ✦</button></article>
+          <article class="upgrade-card" data-upgrade="stride"><div class="upgrade-icon stride-icon">➜</div><div class="upgrade-copy"><h3>Flirtatious Stride</h3><p>Glide down the promenade faster.</p><div class="upgrade-level" id="stride-level">LEVEL 0 / 3</div></div><button class="buy-button" data-buy="stride"><span>20</span> ✦</button></article>
+        </div>
+        <div class="shop-wallet"><span>YOUR BALANCE</span><strong>✦ <b id="shop-points">0</b> Gay Points</strong></div>
+      </div>
+      <div id="shop-scrim" class="shop-scrim"></div>
+    </section>
+    <footer class="footer-bar"><div class="controls-hint"><span><kbd>←</kbd><kbd>→</kbd> MOVE</span><i></i><span><kbd>SPACE</kbd> ASK FOR A KISS</span><i></i><span><kbd>U</kbd> UPGRADES</span></div><div class="footer-note">A LOVE LETTER TO LOVE <span>♥</span></div></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
