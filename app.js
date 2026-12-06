@@ -41,16 +41,15 @@
 
   function drawBackground() {
     const w = viewWidth, h = viewHeight;
-    const sky = ctx.createLinearGradient(0, 0, 0, h * .72);
-    sky.addColorStop(0, '#40395f'); sky.addColorStop(.42, '#ca7794'); sky.addColorStop(.77, '#f4a47d'); sky.addColorStop(1, '#f9c08c');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-    // Last light and soft evening cloud bands.
-    const sunX = w * .72 - state.camera * .08;
-    ctx.save(); ctx.globalAlpha = .68;
-    const glow = ctx.createRadialGradient(sunX, h * .39, 2, sunX, h * .39, 145);
-    glow.addColorStop(0, '#ffe4b2'); glow.addColorStop(.18, '#ffd49a66'); glow.addColorStop(1, '#ffb2b000');
-    ctx.fillStyle = glow; ctx.fillRect(sunX - 150, h * .39 - 150, 300, 300); ctx.restore();
-    ctx.fillStyle = '#ffe4b7'; ctx.beginPath(); ctx.arc(sunX, h * .39, 34, 0, Math.PI * 2); ctx.fill();
+    const bands = ['#343151','#45405f','#6f5275','#b66f85','#e79b91','#f4c49c'];
+    const bandHeight = Math.ceil(h * .09);
+    for (let i=0;i<bands.length;i++) { ctx.fillStyle=bands[i]; ctx.fillRect(0,Math.floor(i*h/bands.length),w,bandHeight+1); }
+    // Ordered-pixel dithering gives the sky a crisp retro texture.
+    ctx.fillStyle='#ffc7a855';
+    for(let y=40;y<h*.68;y+=8) for(let x=(y/8|0)%4;x<w;x+=12) if(((x*3+y*5)|0)%5===0) ctx.fillRect(x,y,3,2);
+    const sunX = Math.floor(w * .72 - state.camera * .08);
+    ctx.fillStyle='#ffe8b5';ctx.fillRect(sunX-26,h*.36-26,52,52);
+    ctx.fillStyle='#ffd68f';ctx.fillRect(sunX-18,h*.36-34,36,68);ctx.fillRect(sunX-34,h*.36-18,68,36);
     for (let i=0;i<5;i++) {
       const cx = ((i * 223 + 70 - state.camera * .12) % (w + 250)) - 100, cy = h * (.19 + (i % 3) * .075);
       drawCloud(cx, cy, .6 + (i % 2) * .22);
@@ -64,19 +63,19 @@
       for(let wy=skylineY-bh+13;wy<skylineY-10;wy+=17) for(let wx=bx+10;wx<bx+bw-8;wx+=18) if(((wx+wy+i*7)|0)%3!==0) ctx.fillRect(wx,wy,5,7);
       ctx.fillStyle = '#493a5b'; ctx.fillRect(bx+bw*.45, skylineY-bh-8, 3, 10);
     }
-    // Promenade floor.
+    // Promenade floor: layered, tile-accurate pixel paving.
     const horizon = h * .55;
-    const ground = ctx.createLinearGradient(0, horizon, 0, h);
-    ground.addColorStop(0, '#876175'); ground.addColorStop(.24, '#61485f'); ground.addColorStop(1, '#322c49');
-    ctx.fillStyle = ground; ctx.fillRect(0, horizon, w, h-horizon);
+    ctx.fillStyle='#74556e';ctx.fillRect(0,horizon,w,h-horizon);
+    ctx.fillStyle='#5a4864';ctx.fillRect(0,horizon+46,w,h-horizon-46);
+    ctx.fillStyle='#3e3654';ctx.fillRect(0,horizon+132,w,h-horizon-132);
     ctx.fillStyle = '#ffd4ad'; ctx.globalAlpha = .34; ctx.fillRect(0, horizon, w, 3); ctx.globalAlpha = 1;
     // Boardwalk perspective seams.
     ctx.strokeStyle = '#f6c1a21c'; ctx.lineWidth = 1;
     for(let i=-9;i<18;i++) { const x=i*120-(state.camera*.63%120); ctx.beginPath();ctx.moveTo(w*.51+(x-w*.51)*.12,horizon);ctx.lineTo(x,h);ctx.stroke(); }
     for(let y=horizon+25;y<h+70;y+=40+((y-horizon)*.08)) {ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
     // String lights and striped festival bunting.
-    ctx.strokeStyle = '#423653'; ctx.lineWidth = 2; ctx.beginPath();ctx.moveTo(0,h*.14);ctx.quadraticCurveTo(w*.5,h*.26,w,h*.13);ctx.stroke();
-    for(let i=0;i<14;i++){const x=((i*90-state.camera*.34)%(w+100)+w+100)%(w+100)-35; const y=h*.14+Math.sin((x/w)*Math.PI)*h*.11; ctx.fillStyle=['#ffd47d','#ff82ae','#bba0ff','#7de6d2'][i%4];ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;}
+    ctx.fillStyle='#322a48';ctx.fillRect(0,h*.145,w,3);
+    for(let i=0;i<14;i++){const x=Math.floor((i*90-state.camera*.34+100)% (w+100))-35; const y=Math.floor(h*.145 + (i%3)*7); ctx.fillStyle=['#ffd47d','#ff82ae','#bba0ff','#7de6d2'][i%4];ctx.fillRect(x,y,7,7);ctx.fillRect(x+2,y+7,3,4);}
     drawLampPosts(h, w);
     // Neon festival sign, parallax fixed landmark.
     const signX = 1550 - state.camera * .66;
@@ -89,42 +88,49 @@
   function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 
   function drawPerson(x, ground, scale, colors, style, isPlayer, phase, kissed) {
-    const bob = Math.sin(state.time*4 + phase) * 1.7;
-    ctx.save(); ctx.translate(x, ground + bob); ctx.scale(scale, scale);
+    const bob = Math.floor(Math.sin(state.time*4 + phase) * 2);
+    ctx.save(); ctx.translate(Math.floor(x), Math.floor(ground + bob)); ctx.scale(scale, scale);
     // Ground shadow
     ctx.fillStyle='#23192c55';ctx.beginPath();ctx.ellipse(0,1,31,7,0,0,Math.PI*2);ctx.fill();
-    // Legs and shoes
-    const step = state.started && isPlayer && (state.keys.ArrowLeft||state.keys.ArrowRight||state.keys.a||state.keys.d||state.touch) ? Math.sin(state.time*13)*4 : Math.sin(state.time*3+phase)*1.5;
-    ctx.lineCap='round';ctx.strokeStyle='#e3b18d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-8,-33);ctx.lineTo(-10+step,-7);ctx.moveTo(8,-33);ctx.lineTo(10-step,-7);ctx.stroke();
-    ctx.strokeStyle=colors[1];ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-10+step,-7);ctx.lineTo(-14+step,-2);ctx.moveTo(10-step,-7);ctx.lineTo(14-step,-2);ctx.stroke();
-    ctx.fillStyle='#2e263c';ctx.beginPath();ctx.ellipse(-16+step,-2,9,4,0,0,Math.PI*2);ctx.ellipse(15-step,-2,9,4,0,0,Math.PI*2);ctx.fill();
-    // Body / outfit
-    ctx.fillStyle=colors[1];ctx.beginPath();ctx.moveTo(-13,-70);ctx.quadraticCurveTo(-20,-69,-21,-57);ctx.lineTo(-18,-31);ctx.quadraticCurveTo(0,-25,18,-31);ctx.lineTo(21,-57);ctx.quadraticCurveTo(18,-69,12,-70);ctx.lineTo(7,-73);ctx.lineTo(-8,-73);ctx.closePath();ctx.fill();
+    // Legs and shoes: chunky 4-frame pixel walk
+    const walking = state.started && isPlayer && (state.keys.ArrowLeft||state.keys.ArrowRight||state.keys.a||state.keys.d||state.touch);
+    const step = walking ? (Math.floor(state.time*10)%2 ? 5 : -5) : 0;
+    ctx.fillStyle='#1f2638';ctx.fillRect(-17,-12,12,12);ctx.fillRect(7,-12,12,12);
+    ctx.fillStyle='#e3b18d';ctx.fillRect(-11+step,-31,9,22);ctx.fillRect(4-step,-31,9,22);
+    ctx.fillStyle='#2e263c';ctx.fillRect(-20+step,-5,16,5);ctx.fillRect(6-step,-5,16,5);
+    // Body / outfit: crisp block sprite silhouette
+    ctx.fillStyle='#34283f';ctx.fillRect(-18,-68,36,39);
+    ctx.fillStyle=colors[1];ctx.fillRect(-16,-70,32,37);ctx.fillRect(-20,-64,40,25);
     // Collar and outfit details
-    ctx.fillStyle=colors[2];ctx.beginPath();ctx.moveTo(-8,-72);ctx.lineTo(0,-61);ctx.lineTo(8,-72);ctx.lineTo(4,-76);ctx.lineTo(-4,-76);ctx.closePath();ctx.fill();
+    ctx.fillStyle=colors[2];ctx.fillRect(-8,-73,16,8);ctx.fillRect(-5,-65,10,6);
     if(style%3===0){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-49);ctx.lineTo(14,-49);ctx.stroke();}
     if(style%3===1){ctx.fillStyle='#ffffffa8';for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(-5+j*5,-48,1.2,0,Math.PI*2);ctx.fill();}}
-    // Arms
-    ctx.strokeStyle=colors[0];ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-17,-65);ctx.quadraticCurveTo(-27,-52,-20,-42);ctx.moveTo(17,-65);ctx.quadraticCurveTo(27,-53,20,-42);ctx.stroke();
-    ctx.strokeStyle=colors[1];ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,-43);ctx.lineTo(-19,-38);ctx.moveTo(20,-43);ctx.lineTo(19,-38);ctx.stroke();
+    // Pixel arms and cuffs
+    ctx.fillStyle='#34283f';ctx.fillRect(-28,-64,12,27);ctx.fillRect(16,-64,12,27);
+    ctx.fillStyle=colors[0];ctx.fillRect(-26,-63,9,23);ctx.fillRect(17,-63,9,23);
+    ctx.fillRect(-27,-43,11,8);ctx.fillRect(16,-43,11,8);
     // Neck, face
-    ctx.fillStyle=colors[0];ctx.fillRect(-5,-81,10,12);ctx.fillStyle=colors[0];ctx.beginPath();ctx.ellipse(0,-91,14,17,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#34283f';ctx.fillRect(-8,-84,16,18);ctx.fillRect(-12,-99,24,21);
+    ctx.fillStyle=colors[0];ctx.fillRect(-6,-82,12,14);ctx.fillRect(-10,-99,20,20);
     // Hair silhouette and signature hairdo
-    ctx.fillStyle=colors[3];ctx.beginPath();ctx.moveTo(-14,-91);ctx.quadraticCurveTo(-18,-108,-3,-109);ctx.quadraticCurveTo(13,-113,16,-98);ctx.lineTo(13,-91);ctx.quadraticCurveTo(7,-99,1,-101);ctx.quadraticCurveTo(-4,-93,-14,-92);ctx.fill();
+    ctx.fillStyle=colors[3];ctx.fillRect(-12,-106,24,8);ctx.fillRect(-16,-102,32,18);ctx.fillRect(-15,-98,4,14);
     if(style===1){ctx.beginPath();ctx.arc(10,-105,8,0,Math.PI*2);ctx.fill();}
     if(style===2){ctx.beginPath();ctx.moveTo(-12,-99);ctx.lineTo(-21,-101);ctx.lineTo(-13,-91);ctx.fill();}
-    // Face details
-    ctx.fillStyle='#382839';ctx.beginPath();ctx.arc(-5,-91,1.2,0,Math.PI*2);ctx.arc(5,-91,1.2,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#a45163';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-86,3.5,.15,Math.PI-.15);ctx.stroke();
-    ctx.fillStyle='#ff9b9b66';ctx.beginPath();ctx.ellipse(-9,-85,3,2,0,0,Math.PI*2);ctx.ellipse(9,-85,3,2,0,0,Math.PI*2);ctx.fill();
+    // Face details: square eyes, no antialiased curves
+    ctx.fillStyle='#382839';ctx.fillRect(-7,-94,3,4);ctx.fillRect(4,-94,3,4);
+    ctx.fillStyle='#fff2e8';ctx.fillRect(-6,-93,1,1);ctx.fillRect(5,-93,1,1);
+    ctx.fillStyle='#a45163';ctx.fillRect(-3,-86,6,2);
+    ctx.fillStyle='#ff9b9b66';ctx.fillRect(-11,-88,5,3);ctx.fillRect(6,-88,5,3);
     if(isPlayer){ctx.fillStyle='#ff81ae';ctx.beginPath();ctx.arc(0,-110,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-110,1.5,0,Math.PI*2);ctx.fill();}
     if(kissed){ctx.fillStyle='#ffb6d2';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('♥',0,-119+Math.sin(state.time*3+phase)*2);}
     ctx.restore();
+    ctx.imageSmoothingEnabled=false;
   }
 
   function draw() {
     const dpr=Math.min(window.devicePixelRatio||1,2);
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.scale(unit,unit);
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.setTransform(dpr*unit,0,0,dpr*unit,0,0);
     drawBackground();
     // World characters, grounded along the promenade.
     const ground = viewHeight*.76;
